@@ -1,0 +1,278 @@
+:root {
+  --tx: 0px; /* X eltolás px */
+  --ty: 0px; /* Y eltolás px (most 0, de később használható) */
+  --s: 1; /* scale */
+  --bg: #050812;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+}
+
+header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 30px 100px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10000;
+}
+header .logo {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 2em;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+header ul {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+header ul li {
+  list-style: none;
+  margin-left: 20px;
+}
+header ul li a {
+  text-decoration: none;
+  padding: 6px 15px;
+  color: #fff;
+  border-radius: 20px;
+}
+header ul li a:hover,
+header ul li a.active {
+  background-color: #fff;
+  color: #00033e;
+}
+section.parallax {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  padding: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #c5e2ff;
+  background: linear-gradient(
+    180deg,
+    rgba(197, 226, 255, 1) 25%,
+    rgba(5, 8, 18, 1) 56%
+  );
+}
+
+#one {
+  z-index: 10;
+  backdrop-filter: blur(5px);
+}
+
+.parallax img{
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+  transform: translate3d(0,0,0);
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+/* a logo (text) maradjon középen */
+#text{
+  left: 50%;
+  top: 45%;
+  width: 40%;
+  height: auto;
+  z-index: 15;
+  position: fixed;
+}
+
+section.parallax img#nulll {
+  z-index: 30;
+}
+section.parallax img#nullfive {
+  z-index: 20;
+}
+
+
+#btn {
+  text-decoration: none;
+  display: inline-block;
+  padding: 8px 30px;
+  border-radius: 40px;
+  background-color: #fff;
+  color: #040659;
+  font-size: 1em;
+  z-index: 9;
+}
+
+#sec {
+  position: relative;
+  padding: 100px;
+  background-color: #37211d;
+  z-index: 29;
+  text-align: center;
+  width: 70%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#sec h2 {
+  font-size: 4vw;
+  margin-bottom: 10px;
+  color: #fff;
+}
+#sec table {
+  font-size: 1.5vw;
+  color: #fff;
+  margin-left: auto;
+  margin-right: auto;
+}
+#sec td {
+  padding: 10px;
+}
+#sec input {
+  width: 50%;
+}
+
+@media screen and (max-width: 600px) {
+  header {
+    font-size: 6px;
+    padding-right: 300px;
+    padding-left: 0px;
+  }
+  #sec {
+    padding: 50px;
+  }
+
+  #sec h2 {
+    font-size: 20px;
+  }
+  #sec table {
+    font-size: 2vw;
+    margin-top: 50px;
+  }
+
+  #sec input {
+    width: 100%;
+  }
+}
+
+/* HERO: itt történik az animáció */
+.hero {
+  height: 200vh; /* mennyi scroll-út kell az animhoz */
+  position: relative;
+  background: radial-gradient(900px 600px at 50% 20%, rgba(71,95,255,.14), transparent 55%), var(--bg);
+}
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Globe "kártya" nélkül: csak a gömb */
+.globe-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%; /* induláskor nagy */
+  height: 100%;
+  max-width: 720px;
+  max-height: 720px;
+
+  transform-origin: 50% 50%;
+  transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+    scale(var(--s));
+  will-change: transform;
+}
+#globe {
+  position: absolute;
+  inset: 0;
+}
+
+/* HTML pin + popup (pin fölött) */
+.html-marker {
+  position: relative;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}
+.html-marker .pin {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(71, 95, 255, 0.65);
+  box-shadow: 0 0 18px rgba(71, 95, 255, 0.35);
+}
+.html-marker .popup {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 8px);
+  min-width: 180px;
+  max-width: 240px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 14, 26, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 15px 55px rgba(0, 0, 0, 0.55);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  white-space: normal;
+}
+.html-marker .popup .t-title {
+  font-weight: 800;
+  font-size: 13px;
+}
+.html-marker .popup .t-meta {
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.html-marker.open .popup {
+  opacity: 1;
+  transform: translate(-50%, 0px);
+}
+.html-marker .popup:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: rgba(10, 14, 26, 0.92);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* csak hogy legyen mi alá scrollozni */
+.after {
+  min-height: 140vh;
+  padding: 40px 18px;
+  color: rgba(255, 255, 255, 0.7);
+}
+/* a "kilógás" ellen */
+section.parallax{ overflow:hidden; }
+

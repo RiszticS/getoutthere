@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Globe scroll anim – center → edge</title>
+
+  <style>
+    :root{
+      --tx: 0px;     /* X eltolás px */
+      --ty: 0px;     /* Y eltolás px (most 0, de később használható) */
+      --s: 1;        /* scale */
+      --bg: #050812;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      background: radial-gradient(900px 600px at 50% 20%, rgba(71,95,255,.14), transparent 55%), var(--bg);
+      overflow-x:hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: rgba(255,255,255,.92);
+    }
+
+    /* HERO: itt történik az animáció */
+    .hero{
+      height: 200vh;        /* mennyi scroll-út kell az animhoz */
+      position: relative;
+    }
+    .sticky{
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Globe "kártya" nélkül: csak a gömb */
+    .globe-wrap{
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 72vmin;         /* induláskor nagy */
+      height: 72vmin;
+      max-width: 720px;
+      max-height: 720px;
+
+      transform-origin: 50% 50%;
+      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--s));
+      will-change: transform;
+    }
+    #globe{
+      position:absolute;
+      inset:0;
+    }
+
+    /* HTML pin + popup (pin fölött) */
+    .html-marker{
+      position: relative;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      user-select:none;
+    }
+    .html-marker .pin{
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,.9);
+      background: rgba(71,95,255,.65);
+      box-shadow: 0 0 18px rgba(71,95,255,.35);
+    }
+    .html-marker .popup{
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translate(-50%, 8px);
+      min-width: 180px;
+      max-width: 240px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(10,14,26,.92);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 15px 55px rgba(0,0,0,.55);
+      color: rgba(255,255,255,.92);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .12s ease, transform .12s ease;
+      backdrop-filter: blur(10px);
+      z-index: 10;
+      white-space: normal;
+    }
+    .html-marker .popup .t-title{ font-weight: 800; font-size: 13px; }
+    .html-marker .popup .t-meta{ color: rgba(255,255,255,.65); margin-top: 4px; font-size: 12px; }
+    .html-marker.open .popup{
+      opacity: 1;
+      transform: translate(-50%, 0px);
+    }
+    .html-marker .popup:after{
+      content:"";
+      position:absolute;
+      left:50%;
+      bottom:-6px;
+      width: 10px; height: 10px;
+      transform: translateX(-50%) rotate(45deg);
+      background: rgba(10,14,26,.92);
+      border-right: 1px solid rgba(255,255,255,.14);
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    /* csak hogy legyen mi alá scrollozni */
+    .after{
+      min-height: 140vh;
+      padding: 40px 18px;
+      color: rgba(255,255,255,.7);
+    }
+  </style>
+</head>
+
+<body>
+  <section class="hero" id="hero">
+    <div class="sticky">
+      <div class="globe-wrap" id="globeWrap">
+        <div id="globe"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="after">
+    Alatta tartalom (csak demo, hogy lásd: a hero után tovább scrollozható).
+  </section>
+
+  <script src="https://unpkg.com/globe.gl@2.33.0/dist/globe.gl.min.js"></script>
+  <script>
+    (function () {
+      // ===== ÁLLÍTHATÓK =====
+      var FINAL_SIDE = "left";  // "left" vagy "right"
+      var EDGE_MARGIN = 16;     // px távolság a széltől
+      var SCALE_END_DESKTOP = 0.55;
+      var SCALE_END_MOBILE  = 0.68;
+
+      // ===== DATA =====
+      var trips = [
+        { id:"tokyo-5",  title:"Tokyo — 5 nap",  days:5,  price:19, tag:"food",    lat:35.6762, lon:139.6503 },
+        { id:"lisbon-3", title:"Lisbon — 3 nap", days:3,  price:9,  tag:"weekend", lat:38.7223, lon:-9.1393  },
+        { id:"bali-7",   title:"Bali — 7 nap",   days:7,  price:24, tag:"nature",  lat:-8.3405, lon:115.0920 },
+        { id:"iceland",  title:"Iceland — 10 nap", days:10, price:29, tag:"roadtrip", lat:64.1466, lon:-21.9426 },
+        { id:"nyc-4",    title:"NYC — 4 nap",    days:4,  price:15, tag:"budget",  lat:40.7128, lon:-74.0060 }
+      ];
+
+      var hero = document.getElementById("hero");
+      var globeWrap = document.getElementById("globeWrap");
+      var globeEl = document.getElementById("globe");
+
+      var isTouchLike = false;
+      try { isTouchLike = window.matchMedia("(hover: none)").matches; } catch(e){}
+
+      // ===== GLOBE INIT =====
+      var world = Globe()(globeEl)
+        .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
+        .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
+        .backgroundColor("rgba(0,0,0,0)");
+
+      world
+        .htmlElementsData(trips)
+        .htmlLat(function(d){ return d.lat; })
+        .htmlLng(function(d){ return d.lon; })
+        .htmlAltitude(0.02)
+        .htmlElement(function(d){
+          var el = document.createElement("div");
+          el.className = "html-marker";
+          el.innerHTML =
+            '<div class="pin"></div>' +
+            '<div class="popup">' +
+              '<div class="t-title">' + esc(d.title) + '</div>' +
+              '<div class="t-meta">' + esc(d.days + " nap • €" + d.price + " • #" + d.tag) + '</div>' +
+            '</div>';
+
+          el.addEventListener("mouseenter", function(){ if(!isTouchLike) el.classList.add("open"); });
+          el.addEventListener("mouseleave", function(){ if(!isTouchLike) el.classList.remove("open"); });
+
+          el.addEventListener("click", function(e){
+            e.stopPropagation();
+            if (isTouchLike) el.classList.toggle("open");
+            else el.classList.add("open");
+            world.pointOfView({ lat: d.lat, lng: d.lon, altitude: 1.25 }, 800);
+          });
+
+          return el;
+        });
+
+      world.pointOfView({ lat: 20, lng: 0, altitude: 2.2 }, 0);
+
+      var controls = world.controls();
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.7;
+
+      globeWrap.addEventListener("click", function(){
+        var open = globeWrap.querySelectorAll(".html-marker.open");
+        for (var i=0; i<open.length; i++) open[i].classList.remove("open");
+      });
+
+      // ===== Méretezés: a globeWrap mérete vmin alapján, a canvas is ehhez igazodik =====
+      function resizeGlobeToWrap(){
+        var w = globeWrap.clientWidth;
+        var h = globeWrap.clientHeight;
+        world.width(w);
+        world.height(h);
+      }
+      window.addEventListener("resize", function(){
+        resizeGlobeToWrap();
+        updateAnim(); // újra számoljuk a cél pozíciót
+      }, { passive:true });
+      // kis késleltetés, hogy CSS layout kész legyen
+      setTimeout(resizeGlobeToWrap, 0);
+
+      // ===== A LÉNYEG: helyes scroll progress 0..1 =====
+      function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+
+      function progressInHero(){
+        var rect = hero.getBoundingClientRect();
+        var heroH = hero.offsetHeight;
+        var viewH = window.innerHeight;
+
+        // TOPON: rect.top = 0 -> p = 0
+        // SCROLL DOWN: rect.top negatív -> p nő
+        var total = heroH - viewH;   // pl. 200vh - 100vh = 100vh
+        if (total <= 0) return 1;
+
+        return clamp01((-rect.top) / total);
+      }
+
+      function lerp(a,b,t){ return a + (b-a)*t; }
+
+      function updateAnim(){
+        var p = progressInHero();
+
+        var isMobile = window.innerWidth < 900;
+        var sEnd = isMobile ? SCALE_END_MOBILE : SCALE_END_DESKTOP;
+        var s = lerp(1, sEnd, p);
+
+        // A wrap alap mérete (layout után)
+        var baseW = globeWrap.clientWidth;
+        // a látszó szélesség a végén
+        var endVisibleW = baseW * sEnd;
+
+        // kezdő közép X a viewportban
+        var startCenterX = window.innerWidth / 2;
+
+        // végső közép X: szélen legyen margin + fél szélesség
+        var endCenterX = (FINAL_SIDE === "left")
+          ? (EDGE_MARGIN + endVisibleW / 2)
+          : (window.innerWidth - EDGE_MARGIN - endVisibleW / 2);
+
+        // eltolás px-ben: a centerből a cél center felé
+        var tx = lerp(0, (endCenterX - startCenterX), p);
+
+        document.documentElement.style.setProperty("--tx", tx.toFixed(2) + "px");
+        document.documentElement.style.setProperty("--s", s.toFixed(4));
+
+        // scrollra csökkentsük a forgást (opcionális)
+        controls.autoRotateSpeed = 0.7 * (1 - p * 0.65);
+      }
+
+      var ticking = false;
+      function onScroll(){
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function(){
+          ticking = false;
+          updateAnim();
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive:true });
+      updateAnim();
+
+      function esc(str){
+        return String(str)
+          .replace(/&/g,"&amp;")
+          .replace(/</g,"&lt;")
+          .replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;")
+          .replace(/'/g,"&#039;");
+      }
+    })();
+  </script>
+</body>
+</html>
