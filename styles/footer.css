@@ -1,0 +1,111 @@
+/* --- SZÍNEZHETŐ KÉPES FOOTER (CSS MASKING) --- */
+
+footer {
+    position: relative;
+    /* --- ITT ÁLLÍTSD A SZÍNT! --- */
+    /* Ez a szín lesz a hegy és a footer alja is. 
+       Most a sötét kékes-szürke szikla színt használom. */
+    background-color: #000b0f; 
+    /* --------------------------- */
+
+    color: #ffffff;
+    padding-bottom: 50px;
+    z-index: 10;
+}
+
+.footer-image-divider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* Felhúzzuk az előző szekcióra */
+    transform: translateY(-99%); 
+    /* Fontos: magasságot kell adni a doboznak, amora a maszk kerül */
+    height: 15vw; 
+    pointer-events: none;
+
+    /* --- A VARÁZSLAT: CSS MASKING --- */
+    /* A háttér színe ugyanaz, mint a footeré */
+    background-color: inherit; 
+
+    /* A képet maszkként használjuk. 
+       FONTOS: Ellenőrizd az elérési utat a CSS fájlhoz képest! */
+    -webkit-mask-image: url('../images/mountain.png');
+    mask-image: url('../images/mountain.png');
+    
+    /* A maszk beállításai, hogy kitöltse a sávot */
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-position: bottom center;
+    mask-position: bottom center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    /* A háttérszín öröklődik a fő footertől */
+    background-color: inherit; 
+}
+
+.footer-cta {
+    font-size: 3rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+    text-align: center;
+    color: #ffffff;
+}
+
+/* Ikonok stílusa */
+.social-links {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    align-items: center;
+}
+
+.social-links a {
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.social-links a svg {
+    width: 100%;
+    height: 100%;
+}
+
+.social-links a:hover {
+    transform: translateY(-5px);
+    color: #c5e2ff;
+}
+
+/* Mobilra optimalizálás */
+@media screen and (max-width: 768px) {
+    footer {
+        margin-top: 25vw; /* Mobilon kicsit több hely kellhet */
+    }
+    .footer-image-divider {
+        height: 25vw; /* Magasabb hegyarány mobilon */
+    }
+    .footer-cta {
+        font-size: 1.8rem;
+    }
+    .social-links {
+        gap: 20px;
+    }
+    .social-links a {
+        width: 30px;
+        height: 30px;
+    }
+}

@@ -325,7 +325,7 @@
 
   // ===== GLOBE INIT =====
   var world = Globe()(globeEl)
-    .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
+    .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
     .bumpImageUrl(
       "https://unpkg.com/three-globe/example/img/earth-topology.png",
     )
@@ -373,7 +373,7 @@
       return el;
     });
 
-  world.pointOfView({ lat: 20, lng: 0, altitude: 2.2 }, 0);
+  world.pointOfView({ lat: 20, lng: 0, altitude: 1.9 }, 0);
 
   var controls = world.controls();
   controls.autoRotate = true;

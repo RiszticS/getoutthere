@@ -1,0 +1,199 @@
+:root{
+    --support-color: #364416;
+}
+
+.hero-image {
+  background-image: url("../images/support/support-hero.png"); /* Cseréld ki a megfelelő kép URL-jére */
+}
+
+footer{
+    background-color: var(--support-color) !important;
+}
+
+/* --- SUPPORT PAGE STYLES --- */
+
+/* Alapbeállítások a szekcióhoz */
+.support-hero, .support-stories {
+    background-color: var(--bg-color); /* Sötét háttér */
+    color: #ffffff;
+    padding: 0 50px;
+}
+
+.support-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* --- HERO SZEKCIÓ (Felső szöveg) --- */
+.support-hero {
+    padding-top: 150px; /* Hogy a navbar ne takarja ki */
+    padding-bottom: 80px;
+    text-align: center;
+}
+
+.support-main-title {
+    font-size: 5rem;
+    font-weight: 800;
+    line-height: 0.9;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+}
+
+.support-intro {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    max-width: 700px;
+    margin: 0 auto;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.support-intro strong {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* --- STORIES (Történetek) --- */
+.support-stories {
+    padding-bottom: 150px;
+}
+
+.story-row {
+    display: flex;
+    align-items: center;
+    gap: 80px;
+    margin-bottom: 150px; /* Nagy térköz a történetek között */
+}
+
+/* A második sornál megfordítjuk az irányt */
+.story-row.reverse {
+    flex-direction: row-reverse;
+}
+
+/* VIZUÁLIS RÉSZ (Kép) */
+.story-visual {
+    flex: 1;
+    position: relative;
+}
+
+.story-img-frame {
+    width: 100%;
+    aspect-ratio: 4/5; /* Magazinos álló formátum */
+    overflow: hidden;
+    transition: all 0.5s ease;
+    border-radius: 4px;
+}
+
+.story-row:hover .story-img-frame {
+    transform: scale(1.02); /* Enyhe nagyítás */
+}
+
+.story-img-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* SZÖVEGES RÉSZ */
+.story-content {
+    flex: 1;
+}
+
+.story-name {
+    font-size: 3.5rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+.story-role {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--support-color); /* Kiemelő kék szín */
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding-bottom: 10px;
+    display: inline-block;
+}
+
+.story-text p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.story-text .highlight {
+    font-size: 1.2rem;
+    font-style: italic;
+    color: #ffffff;
+    border-left: 3px solid var(--support-color);
+    padding-left: 20px;
+    margin-top: 30px;
+    margin-bottom: 40px;
+}
+
+.story-text strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* GOMB STÍLUS */
+.btn-support {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 30px;
+    background-color: transparent;
+    border: 1px solid #ffffff;
+    color: #ffffff;
+    text-decoration: none;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.btn-support:hover {
+    background-color: #ffffff;
+    color: #00030f;
+}
+
+.btn-support svg {
+    transition: transform 0.3s ease;
+}
+
+.btn-support:hover svg {
+    transform: translateX(5px);
+}
+
+/* --- MOBIL NÉZET --- */
+@media screen and (max-width: 900px) {
+    .support-main-title {
+        font-size: 3rem;
+    }
+    
+    .story-row, .story-row.reverse {
+        flex-direction: column; /* Mobilon mindig egymás alatt */
+        gap: 40px;
+        margin-bottom: 100px;
+    }
+
+    .story-name {
+        font-size: 2.5rem;
+    }
+
+    .story-img-frame {
+        aspect-ratio: 16/9; /* Mobilon fekvő kép jobb lehet */
+        filter: grayscale(0%); /* Mobilon legyen színes alapból */
+    }
+    
+    .btn-support {
+        width: 100%; /* Teljes szélességű gomb */
+        justify-content: center;
+    }
+}

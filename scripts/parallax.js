@@ -1,43 +1,63 @@
 (function () {
   const parallax = document.querySelector(".parallax");
 
-  const four = document.getElementById("four");
-  const three = document.getElementById("three");
-  const two = document.getElementById("two");
-  const one = document.getElementById("one");
-  const nullfive = document.getElementById("nullfive");
-  const nulll = document.getElementById("nulll");
+  const clouds = document.getElementById("clouds");
+  const sky = document.getElementById("sky");
+  const mountainTwo = document.getElementById("mountainTwo");
+  const mountainOne = document.getElementById("mountainOne");
+  const mountainSmall = document.getElementById("mountainSmall");
+  const dave = document.getElementById("dave");
 
-  // sebességek (ugyanaz a hangulat, csak smooth + transform)
+  // a logó/szöveg amit el akarsz tüntetni (nálad id="logoParallax")
+  const logoParallax = document.getElementById("logoParallax");
+
+  // sebességek (smooth + transform)
   const layers = [
-    { el: four, k: -0.3 },
-    { el: three, k: -0.4 },
-    { el: two, k: -0.45 },
-    { el: one, k: -0.505 },
-    { el: nullfive, k: -0.77 },
-    { el: nulll, k: -1.08 },
-  ];
+    { el: clouds, k: -0.3 },
+    { el: sky, k: -0.4 },
+    { el: mountainTwo, k: -0.45 },
+    { el: mountainOne, k: -0.505 },
+    { el: mountainSmall, k: -0.77 },
+    { el: dave, k: -1.08 },
+  ].filter((l) => l.el); // ha valamelyik nincs a DOM-ban, ne dőljön el
 
   let target = 0;
   let current = 0;
   let raf = 0;
 
-  function clamp(v, min, max) {
-    return Math.max(min, Math.min(max, v));
-  }
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
-  // csak a parallax szekción belüli “local scroll” számít
+  // csak a parallax szekción belüli “local scroll”
   function getLocalScroll() {
     const rect = parallax.getBoundingClientRect();
-    // rect.top: 0 amikor a szekció tetején vagy
-    // ahogy görgetsz, rect.top negatív -> local nő
     const local = -rect.top;
     return clamp(local, 0, parallax.offsetHeight);
   }
 
+  // beállítások
+  const hideAt = 0.35; // 0..1 progress: kisebb = hamarabb tűnik el
+  const showAt = 0.35; // hiszterézis: kicsit lejjebb jön vissza, hogy ne villogjon
+
   function apply(y) {
     for (const l of layers) {
       l.el.style.transform = `translate3d(0, ${y * l.k}px, 0)`;
+    }
+
+    // logo HARD eltűnés (nem halványul)
+    if (logoParallax) {
+      const p = y / parallax.offsetHeight; // 0..1
+
+      const hidden = logoParallax.dataset.hidden === "1";
+
+      if (!hidden && p >= hideAt) {
+        logoParallax.dataset.hidden = "1";
+        logoParallax.style.opacity = "0";
+        logoParallax.style.pointerEvents = "none";
+      } else if (hidden && p <= showAt) {
+        logoParallax.dataset.hidden = "0";
+        logoParallax.style.opacity = "1";
+        logoParallax.style.pointerEvents = "auto";
+      }
     }
   }
 

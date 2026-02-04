@@ -1,0 +1,469 @@
+.hero-image {
+  background-image: url("../images/about/about-hero.png"); /* Cseréld ki a megfelelő kép URL-jére */
+}
+
+/* --- ABOUT SECTION - ÚJ ELRENDEZÉS --- */
+
+.about-section {
+  position: relative;
+  background-color: var(--bg); /* A kért bézs háttér */
+  padding: 100px 50px;
+  color: #ffffff;
+  overflow: visible; /* Fontos, hogy a kilógó elemek látszódjanak */
+  z-index: 0;
+}
+
+.about-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* --- 1. A RÁLÓGÓ CÍM STÍLUSA --- */
+.about-title-overlay {
+  font-family: sans-serif; /* Vagy a te betűtípusod */
+  font-weight: 800;
+  font-size: 5rem; /* Jó nagy méret */
+  line-height: 0.9;
+  color: #ffffff;
+  text-transform: uppercase;
+
+  position: relative;
+  z-index: 5; /* A képek FÖLÖTT legyen */
+
+  /* Ez húzza rá a képekre: */
+  margin-bottom: -60px;
+  margin-left: 0;
+  pointer-events: none; /* Hogy a képre lehessen kattintani alatta, ha kell */
+}
+
+/* --- A KÉPEK ÉS SZÖVEG ELRENDEZÉSE --- */
+.about-grid {
+  display: flex;
+  align-items: flex-start; /* Fentre igazítva */
+  justify-content: space-between;
+  gap: 80px;
+  padding-top: 20px; /* Hely a cím alatt */
+}
+
+/* --- KÉPEK OSZLOP --- */
+.about-images {
+  position: relative;
+  flex: 1;
+  z-index: 1; /* A cím alatt van */
+  margin-top: 20px;
+  /* Eltoljuk kicsit jobbra, hogy a cím alatt legyen */
+  margin-left: 50px;
+}
+
+.about-img-large {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1/1; /* Négyzetesebb forma, mint a mintán */
+  overflow: hidden;
+}
+
+.about-img-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A KIS KÉP POZICIONÁLÁSA (KEVÉSBÉ FEDJE A NAGYOT) */
+.about-img-small {
+  position: absolute;
+  z-index: 2;
+  width: 60%;
+  max-width: 300px;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  border: 5px solid var(--bg); /* Keret, hogy elváljon */
+
+  /* Itt állítjuk, mennyire lógjon le/ki */
+  bottom: -60px;
+  left: -80px; /* Kijjebb húzzuk balra, így kevésbé takarja a nagyot */
+}
+
+.about-img-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- SZÖVEG OSZLOP --- */
+.about-text-content {
+  flex: 1;
+  padding-top: 40px; /* Hogy ne legyen egy vonalban a képek tetejével */
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+.about-text-content p {
+  margin-bottom: 20px;
+}
+
+.btn-more {
+  display: inline-block;
+  margin-top: 30px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  border-bottom: 2px solid #c4c4c4;
+  padding-bottom: 3px;
+  transition: color 0.3s;
+}
+
+.btn-more:hover {
+  color: #c5c5c5;
+  border-bottom-color: #c5c5c5;
+}
+
+/* --- MOBIL NÉZET --- */
+@media screen and (max-width: 900px) {
+  .about-section {
+    padding: 60px 20px;
+  }
+
+  .about-grid {
+    flex-direction: column;
+    gap: 60px;
+  }
+
+  .about-title-overlay {
+    font-size: 3.5rem;
+    margin-bottom: -30px;
+  }
+
+  .about-images {
+    margin-left: 20px; /* Mobilon kevesebb eltolás */
+    width: 80%;
+  }
+
+  .about-img-small {
+    left: -20px;
+    bottom: -40px;
+    width: 50%;
+  }
+
+  .about-text-content {
+    padding-top: 40px;
+  }
+}
+
+footer {
+  background-color: #78532b !important;
+}
+/* --- ABOUT SECTION - ÚJ ELRENDEZÉS --- */
+
+.about-section {
+  position: relative;
+  background-color: var(--bg); /* A kért bézs háttér */
+  padding: 100px 50px;
+  color: #ffffff;
+  overflow: visible; /* Fontos, hogy a kilógó elemek látszódjanak */
+  z-index: 0;
+}
+
+.about-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* --- 1. A RÁLÓGÓ CÍM STÍLUSA --- */
+.about-title-overlay {
+  font-family: sans-serif; /* Vagy a te betűtípusod */
+  font-weight: 800;
+  font-size: 5rem; /* Jó nagy méret */
+  line-height: 0.9;
+  color: #ffffff;
+  text-transform: uppercase;
+
+  position: relative;
+  z-index: 5; /* A képek FÖLÖTT legyen */
+
+  /* Ez húzza rá a képekre: */
+  margin-bottom: -60px;
+  margin-left: 0;
+  pointer-events: none; /* Hogy a képre lehessen kattintani alatta, ha kell */
+}
+
+/* --- A KÉPEK ÉS SZÖVEG ELRENDEZÉSE --- */
+.about-grid {
+  display: flex;
+  align-items: flex-start; /* Fentre igazítva */
+  justify-content: space-between;
+  gap: 80px;
+  padding-top: 20px; /* Hely a cím alatt */
+}
+
+/* --- KÉPEK OSZLOP --- */
+.about-images {
+  position: relative;
+  flex: 1;
+  z-index: 1; /* A cím alatt van */
+  margin-top: 20px;
+  /* Eltoljuk kicsit jobbra, hogy a cím alatt legyen */
+  margin-left: 50px;
+}
+
+.about-img-large {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1/1; /* Négyzetesebb forma, mint a mintán */
+  overflow: hidden;
+}
+
+.about-img-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A KIS KÉP POZICIONÁLÁSA (KEVÉSBÉ FEDJE A NAGYOT) */
+.about-img-small {
+  position: absolute;
+  z-index: 2;
+  width: 60%;
+  max-width: 300px;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  border: 5px solid var(--bg); /* Keret, hogy elváljon */
+
+  /* Itt állítjuk, mennyire lógjon le/ki */
+  bottom: -60px;
+  left: -80px; /* Kijjebb húzzuk balra, így kevésbé takarja a nagyot */
+}
+
+.about-img-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- SZÖVEG OSZLOP --- */
+.about-text-content {
+  flex: 1;
+  padding-top: 40px; /* Hogy ne legyen egy vonalban a képek tetejével */
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+.about-text-content p {
+  margin-bottom: 20px;
+}
+
+.btn-more {
+  display: inline-block;
+  margin-top: 30px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  border-bottom: 2px solid #c4c4c4;
+  padding-bottom: 3px;
+  transition: color 0.3s;
+}
+
+.btn-more:hover {
+  color: #c5c5c5;
+  border-bottom-color: #c5c5c5;
+}
+
+/* --- MOBIL NÉZET --- */
+@media screen and (max-width: 900px) {
+  .about-section {
+    padding: 60px 20px;
+  }
+
+  .about-grid {
+    flex-direction: column;
+    gap: 60px;
+  }
+
+  .about-title-overlay {
+    font-size: 3.5rem;
+    margin-bottom: -30px;
+  }
+
+  .about-images {
+    margin-left: 20px; /* Mobilon kevesebb eltolás */
+    width: 80%;
+  }
+
+  .about-img-small {
+    left: -20px;
+    bottom: -40px;
+    width: 50%;
+  }
+
+  .about-text-content {
+    padding-top: 40px;
+  }
+}
+
+footer {
+  background-color: #78532b !important;
+}
+
+/* --- SQUAD SECTION (DARK EDITORIAL STYLE) --- */
+
+.squad-section-dark {
+  position: relative;
+  /* Ugyanaz a sötétkék/fekete, mint a header és footer */
+  background-color: #00030f;
+  padding: 100px 50px;
+  color: #ffffff;
+  height: 150vh;
+  /* Hogy elváljon a fenti bézs résztől, tehetünk egy kis ívet vagy egyenes vágást */
+}
+
+.squad-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row; /* Egymás mellett a cím és a lista */
+  gap: 80px;
+}
+
+/* --- BAL OLDALI NAGY CÍM --- */
+.squad-main-title {
+  font-family: sans-serif; /* Használd a saját betűtípusodat */
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: #ffffff;
+  flex: 1; /* A bal oldal foglalja el a hely 1 részét */
+  position: sticky; /* Opcionális: görgetéskor maradjon ott */
+  top: 100px;
+  height: fit-content;
+}
+
+/* --- JOBB OLDALI LISTA --- */
+.squad-grid {
+  flex: 2; /* A lista foglalja el a hely 2 részét */
+  display: flex;
+  flex-direction: column;
+  gap: 80px; /* Nagy térköz a profilok között */
+}
+
+/* --- KÁRTYA DESIGJN --- */
+.member-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  padding-bottom: 40px;
+}
+
+/* Az utolsónál ne legyen vonal */
+.member-card:last-child {
+  border-bottom: none;
+}
+
+/* KÉP STÍLUS (Fekete-fehérből színesbe) */
+.member-photo {
+  width: 180px;
+  height: 180px;
+  flex-shrink: 0;
+  border-radius: 50%; /* Kör alak */
+  overflow: hidden;
+}
+
+/* Hover effektus a kártyára */
+.member-card:hover .member-photo {
+  transform: scale(1.05);
+}
+
+.member-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* SZÖVEG STÍLUS */
+.member-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.member-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+  letter-spacing: 1px;
+}
+
+.accent {
+  color: #888; /* Szürke a becenévnek */
+  font-weight: 400;
+}
+
+.member-role {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #78532b; 
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+.member-bio p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #cccccc;
+  margin-bottom: 8px;
+}
+
+.member-bio strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.highlight-text {
+  margin-top: 10px;
+  font-style: italic;
+  color: #ffffff;
+  opacity: 0.8;
+}
+
+/* --- MOBIL NÉZET --- */
+@media screen and (max-width: 900px) {
+  .squad-section-dark {
+    padding: 60px 20px;
+  }
+
+  .squad-container {
+    flex-direction: column; /* Egymás alá a cím és a lista */
+    gap: 40px;
+  }
+
+  .squad-main-title {
+    font-size: 3.5rem;
+    position: static; /* Mobilon ne legyen sticky */
+    text-align: left;
+  }
+
+  .member-card {
+    flex-direction: column; /* Kép felül, szöveg alatta */
+    align-items: flex-start;
+    gap: 20px;
+    text-align: left;
+  }
+
+  .member-photo {
+    width: 120px;
+    height: 120px;
+    /* Mobilon legyen alapból színes, vagy maradjon BW? Ízlés kérdése. */
+    filter: grayscale(0%);
+  }
+}

@@ -1,0 +1,159 @@
+.hero-image {
+  background-image: url("../images/itineraries/itineraries-hero.png"); /* Cseréld ki a megfelelő kép URL-jére */
+}
+
+footer{
+    background-color: #7b7d81 !important;
+}
+
+/* --- SHOP / ITINERARIES SECTION --- */
+
+.itineraries-section {
+    background-color: #00030f; /* A weboldal sötét alapszíne */
+    color: #ffffff;
+    padding: 120px 50px;
+    min-height: 100vh;
+}
+
+.itineraries-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* FŐCÍM STÍLUS */
+.itineraries-header {
+    margin-bottom: 80px;
+    text-align: center;
+}
+
+.itineraries-title {
+    font-size: 4rem;
+    font-weight: 800;
+    line-height: 0.9;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.itineraries-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 300;
+}
+
+/* KONTINENS CSOPORT */
+.continent-group {
+    margin-bottom: 100px;
+}
+
+.continent-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #c5e2ff; /* Kiemelő szín */
+    margin-bottom: 30px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* GRID ELRENDEZÉS */
+.itinerary-grid {
+    display: grid;
+    /* Reszponzív: minimum 250px széles kártyák, amennyi kifér */
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 40px;
+}
+
+/* KÁRTYA STÍLUS */
+.itineraries-card {
+    text-decoration: none;
+    color: #fff;
+    display: block;
+    group: itineraries-card; /* Csoportos hoverhez */
+}
+
+.card-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4/5; /* Álló formátum, mint a poszterek */
+    overflow: hidden;
+    margin-bottom: 15px;
+    border-radius: 4px; /* Opcionális: nagyon enyhe kerekítés */
+    background-color: #1a1a1a;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease, filter 0.6s ease;
+    /* Alapból lehet kicsit sötétebb vagy fekete-fehér, ha akarod */
+    /* filter: grayscale(30%); */ 
+}
+
+/* Hover Overlay (VIEW felirat) */
+.card-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    
+    font-weight: 700;
+    letter-spacing: 2px;
+    font-size: 1.2rem;
+    border: 1px solid rgba(255,255,255,0.3);
+    margin: 10px; /* Hogy legyen keret a kereten belül */
+}
+
+/* HOVER EFFEKTEK */
+.itineraries-card:hover .card-image img {
+    transform: scale(1.05); /* Kép nagyítása */
+}
+
+.itineraries-card:hover .card-overlay {
+    opacity: 1; /* Overlay megjelenése */
+}
+
+.card-info h4 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.card-info .region {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* MOBIL NÉZET */
+@media screen and (max-width: 768px) {
+    .itineraries-title {
+        font-size: 2.5rem;
+    }
+    
+    .itineraries-section {
+        padding: 80px 20px;
+    }
+    
+    .itinerary-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* Mobilon kisebb kártyák */
+        gap: 20px;
+    }
+    
+    .card-info h4 {
+        font-size: 1rem;
+    }
+    
+    .continent-group {
+        margin-bottom: 60px;
+    }
+}

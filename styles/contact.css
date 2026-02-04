@@ -1,0 +1,11 @@
+:root{
+    --support-color: #255272;
+}
+
+.hero-image {
+  background-image: url("../images/contact/contact-hero.png"); 
+}
+
+footer{
+    background-color: var(--support-color) !important;
+}

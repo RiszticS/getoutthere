@@ -1,0 +1,520 @@
+.parallax {
+  position: relative;
+  width: 100%;
+  height: 115vh;
+  padding: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #c5e2ff;
+  background: linear-gradient(180deg, #c5e2ff 20%, #2c5f92 40%, #00030f 55%);
+  z-index: 1;
+}
+
+.parallax img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  /* EZ A LÉNYEG: alulra igazít, így nem a képből vágja le az alját */
+  object-position: center bottom;
+
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+#mountainOne {
+  z-index: 10;
+  backdrop-filter: blur(5px);
+}
+
+/* ég/fehér felhők: inkább felülről legyen vágva, ne alul */
+#clouds {
+  object-position: center top;
+}
+
+/* a logo (logoParallax) maradjon középen */
+#logoParallax {
+  left: 30%;
+  top: 14%;
+  width: 40%;
+  height: auto;
+  z-index: 25;
+}
+
+#dave {
+  z-index: 30;
+  width: 100%;
+  top: 26%;
+  object-position: center bottom;
+  filter: drop-shadow(-39px 84px 65px #00061d5c);
+}
+#mountainSmall {
+  z-index: 20;
+}
+
+/* HERO: itt történik az animáció */
+.hero {
+  height: 200vh; /* mennyi scroll-út kell az animhoz */
+  position: relative;
+  background:
+    radial-gradient(
+      900px 600px at 50% 20%,
+      rgba(71, 95, 255, 0.14),
+      transparent 55%
+    ),
+    var(--bg);
+}
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Globe "kártya" nélkül: csak a gömb */
+.globe-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%; /* induláskor nagy */
+  height: 100%;
+  max-width: 1300px;
+  max-height: 1300px;
+
+  transform-origin: 50% 50%;
+  transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+    scale(var(--s));
+  will-change: transform;
+}
+#globe {
+  position: absolute;
+  inset: 0;
+}
+
+/* HTML pin + popup (pin fölött) */
+.html-marker {
+  position: relative;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}
+.html-marker .pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(167, 3, 3, 0.65);
+  box-shadow: 0 0 18px rgba(71, 95, 255, 0.35);
+}
+.html-marker .popup {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 8px);
+  min-width: 180px;
+  max-width: 240px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(10, 14, 26, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 15px 55px rgba(0, 0, 0, 0.55);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  white-space: normal;
+}
+.html-marker .popup .t-title {
+  font-weight: 800;
+  font-size: 13px;
+}
+.html-marker .popup .t-meta {
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.html-marker.open .popup {
+  opacity: 1;
+  transform: translate(-50%, 0px);
+}
+.html-marker .popup:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: rgba(10, 14, 26, 0.92);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* csak hogy legyen mi alá scrollozni */
+.after {
+  min-height: 140vh;
+  padding: 40px 18px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.journeyS {
+  position: relative;
+  background: #1d1914;
+  /* Fontos: A magasságot hagyjuk, hogy a tartalom és a padding határozza meg, 
+               de a scroll hatáshoz kell a tér. */
+  padding: 0px 60px 160px;
+  overflow: hidden;
+}
+
+.jRow {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  align-items: center;
+  gap: 80px;
+  /* Nagy távolság a scroll hatáshoz */
+  min-height: 90vh;
+  position: relative;
+  z-index: 2;
+}
+
+.jRow--right {
+  grid-template-columns: 1fr 420px;
+}
+
+.jCard--img {
+  width: 420px;
+  aspect-ratio: 4/3;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  justify-self: start;
+  border-radius: 4px;
+}
+
+.jRow--right .jCard--img {
+  justify-self: end;
+}
+
+.jCard--img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(1);
+  opacity: 0.75;
+  transition: all 0.5s ease;
+}
+
+/* Ha aktív, legyen színes a kép */
+.jCard--text.is-active ~ .jCard--img img,
+.jRow--right .jCard--text.is-active + .jCard--img img {
+  filter: grayscale(0);
+  opacity: 1;
+}
+
+.jCard--text {
+  max-width: 520px;
+  opacity: 0.1; /* Alapból nagyon halvány */
+  transform: translateY(20px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+.jCard--text.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.jCard--text h3 {
+  margin: 0 0 8px;
+  font-size: 44px;
+  color: #c3bdb1;
+  font-weight: 300;
+}
+.jCard--text .sub {
+  margin: 0 0 6px;
+  color: #c3bdb1;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 14px;
+}
+.jCard--text .date {
+  margin: 0;
+  color: #8c8478;
+  font-size: 14px;
+}
+
+/* --- SVG ÉS LAKÓAUTÓ --- */
+.jRoute {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* A magasságot dinamikusan kezeljük vagy fixen, de a path-nak illeszkednie kell */
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.route {
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  /* Szaggatott vonal stílus */
+  stroke-dasharray: 8 12;
+}
+
+.route--base {
+  stroke: #3b322c; /* Sötétbarna alap */
+}
+
+.route--fill {
+  stroke: #c3bdb1; /* Világos kitöltés */
+}
+
+/* Ez a maszk vonala - nem látszik, de ez vezérli a kitöltést */
+#jRouteReveal {
+  fill: none;
+  stroke: white;
+  stroke-width: 10; /* Vastagabb legyen mint a látható vonal */
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Lakóautó ikon */
+#camper-icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60px;
+  z-index: 10;
+  will-change: transform;
+  /* Árnyék, hogy elváljon a háttértől */
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+  display: none; /* JS kapcsolja be */
+}
+
+@media (max-width: 980px) {
+  .journeyS {
+    padding: 120px 18px;
+  }
+  .jRow,
+  .jRow--right {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    min-height: auto;
+    margin: 40px 0;
+  }
+  .jCard--img {
+    width: 100%;
+  }
+  .jRow--right .jCard--img {
+    justify-self: start;
+  }
+
+  /* Mobilon elrejtjük az útvonalat és az autót, mert túl zsúfolt lenne */
+  .jRoute,
+  #camper-icon {
+    display: none !important;
+  }
+
+  /* Mobilon minden szöveg látható legyen görgetéskor alapból */
+  .jCard--text {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- ABOUT SECTION - ÚJ ELRENDEZÉS --- */
+
+.about-section {
+  position: relative;
+  background-color: var(--bg); /* A kért bézs háttér */
+  padding: 100px 50px;
+  color: #ffffff;
+  overflow: visible; /* Fontos, hogy a kilógó elemek látszódjanak */
+  z-index: 0;
+  height: 100vh;
+}
+
+.about-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* --- 1. A RÁLÓGÓ CÍM STÍLUSA --- */
+.about-title-overlay {
+  font-family: sans-serif; /* Vagy a te betűtípusod */
+  font-weight: 800;
+  font-size: 5rem; /* Jó nagy méret */
+  line-height: 0.9;
+  color: #ffffff;
+  text-transform: uppercase;
+
+  position: relative;
+  z-index: 5; /* A képek FÖLÖTT legyen */
+
+  /* Ez húzza rá a képekre: */
+  margin-bottom: -60px;
+  margin-left: 0;
+  pointer-events: none; /* Hogy a képre lehessen kattintani alatta, ha kell */
+}
+
+/* --- A KÉPEK ÉS SZÖVEG ELRENDEZÉSE --- */
+.about-grid {
+  display: flex;
+  align-items: flex-start; /* Fentre igazítva */
+  justify-content: space-between;
+  gap: 80px;
+  padding-top: 20px; /* Hely a cím alatt */
+}
+
+/* --- KÉPEK OSZLOP --- */
+.about-images {
+  position: relative;
+  flex: 1;
+  z-index: 1; /* A cím alatt van */
+  margin-top: 20px;
+  /* Eltoljuk kicsit jobbra, hogy a cím alatt legyen */
+  margin-left: 50px;
+}
+
+.about-img-large {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  aspect-ratio: 1/1; /* Négyzetesebb forma, mint a mintán */
+  overflow: hidden;
+}
+
+.about-img-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A KIS KÉP POZICIONÁLÁSA (KEVÉSBÉ FEDJE A NAGYOT) */
+.about-img-small {
+  position: absolute;
+  z-index: 2;
+  width: 60%;
+  max-width: 300px;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  border: 5px solid var(--bg); /* Keret, hogy elváljon */
+
+  /* Itt állítjuk, mennyire lógjon le/ki */
+  bottom: -60px;
+  left: -80px; /* Kijjebb húzzuk balra, így kevésbé takarja a nagyot */
+}
+
+.about-img-small img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- SZÖVEG OSZLOP --- */
+.about-text-content {
+  flex: 1;
+  padding-top: 40px; /* Hogy ne legyen egy vonalban a képek tetejével */
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #ffffff;
+}
+
+.about-text-content p {
+  margin-bottom: 20px;
+}
+
+.btn-more {
+  display: inline-block;
+  margin-top: 30px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  border-bottom: 2px solid #c4c4c4;
+  padding-bottom: 3px;
+  transition: color 0.3s;
+}
+
+.btn-more:hover {
+  color: #c5c5c5;
+  border-bottom-color: #c5c5c5;
+}
+
+@media screen and (max-width: 1500px) {
+  #dave {
+    top: 5%;
+  }
+}
+
+/* --- MOBIL NÉZET --- */
+@media screen and (max-width: 900px) {
+  #logoParallax {
+    left: 10%;
+    width: 80%;
+  }
+  #dave {
+    top: 10%;
+  }
+
+  .about-section {
+    padding: 60px 20px;
+  }
+
+  .about-grid {
+    flex-direction: column;
+    gap: 60px;
+  }
+
+  .about-title-overlay {
+    font-size: 3.5rem;
+    margin-bottom: -30px;
+  }
+
+  .about-images {
+    margin-left: 20px; /* Mobilon kevesebb eltolás */
+    width: 80%;
+  }
+
+  .about-img-small {
+    left: -20px;
+    bottom: -40px;
+    width: 50%;
+  }
+
+  .about-text-content {
+    padding-top: 40px;
+  }
+}
+
+@media screen and (max-width: 500px) {
+  #logoParallax {
+    left: 5%;
+    width: 90%;
+    top: 30%;
+  }
+}
+
+footer {
+  margin-top: -150px;
+    background-color: #c5e2ff !important;
+}

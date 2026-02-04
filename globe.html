@@ -1,290 +1,378 @@
-<!doctype html>
-<html lang="hu">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Globe scroll anim – center → edge</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journey Design</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #1d1914;
+            color: #c3bdb1;
+        }
 
-  <style>
-    :root{
-      --tx: 0px;     /* X eltolás px */
-      --ty: 0px;     /* Y eltolás px (most 0, de később használható) */
-      --s: 1;        /* scale */
-      --bg: #050812;
-    }
+        /* --- AZ EREDETI CSS STÍLUSAID --- */
+        .journeyS {
+            position: relative;
+            background: #1d1914;
+            /* Fontos: A magasságot hagyjuk, hogy a tartalom és a padding határozza meg, 
+               de a scroll hatáshoz kell a tér. */
+            padding: 140px 60px 160px;
+            overflow: hidden; 
+        }
 
-    *{ box-sizing:border-box; }
-    html,body{ height:100%; }
-    body{
-      margin:0;
-      background: radial-gradient(900px 600px at 50% 20%, rgba(71,95,255,.14), transparent 55%), var(--bg);
-      overflow-x:hidden;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
-      color: rgba(255,255,255,.92);
-    }
+        .jRow {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            align-items: center;
+            gap: 80px;
+            /* Nagy távolság a scroll hatáshoz */
+            min-height: 90vh; 
+            position: relative;
+            z-index: 2;
+        }
 
-    /* HERO: itt történik az animáció */
-    .hero{
-      height: 200vh;        /* mennyi scroll-út kell az animhoz */
-      position: relative;
-    }
-    .sticky{
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow: hidden;
-    }
+        .jRow--right {
+            grid-template-columns: 1fr 420px;
+        }
 
-    /* Globe "kártya" nélkül: csak a gömb */
-    .globe-wrap{
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 72vmin;         /* induláskor nagy */
-      height: 72vmin;
-      max-width: 720px;
-      max-height: 720px;
+        .jCard--img {
+            width: 420px;
+            aspect-ratio: 4/3;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+            justify-self: start;
+            border-radius: 4px;
+        }
 
-      transform-origin: 50% 50%;
-      transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--s));
-      will-change: transform;
-    }
-    #globe{
-      position:absolute;
-      inset:0;
-    }
+        .jRow--right .jCard--img {
+            justify-self: end;
+        }
 
-    /* HTML pin + popup (pin fölött) */
-    .html-marker{
-      position: relative;
-      transform: translate(-50%, -100%);
-      pointer-events: auto;
-      cursor: pointer;
-      user-select:none;
-    }
-    .html-marker .pin{
-      width: 12px;
-      height: 12px;
-      border-radius: 999px;
-      border: 2px solid rgba(255,255,255,.9);
-      background: rgba(71,95,255,.65);
-      box-shadow: 0 0 18px rgba(71,95,255,.35);
-    }
-    .html-marker .popup{
-      position: absolute;
-      left: 50%;
-      bottom: 18px;
-      transform: translate(-50%, 8px);
-      min-width: 180px;
-      max-width: 240px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(10,14,26,.92);
-      border: 1px solid rgba(255,255,255,.14);
-      box-shadow: 0 15px 55px rgba(0,0,0,.55);
-      color: rgba(255,255,255,.92);
-      font-size: 13px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .12s ease, transform .12s ease;
-      backdrop-filter: blur(10px);
-      z-index: 10;
-      white-space: normal;
-    }
-    .html-marker .popup .t-title{ font-weight: 800; font-size: 13px; }
-    .html-marker .popup .t-meta{ color: rgba(255,255,255,.65); margin-top: 4px; font-size: 12px; }
-    .html-marker.open .popup{
-      opacity: 1;
-      transform: translate(-50%, 0px);
-    }
-    .html-marker .popup:after{
-      content:"";
-      position:absolute;
-      left:50%;
-      bottom:-6px;
-      width: 10px; height: 10px;
-      transform: translateX(-50%) rotate(45deg);
-      background: rgba(10,14,26,.92);
-      border-right: 1px solid rgba(255,255,255,.14);
-      border-bottom: 1px solid rgba(255,255,255,.14);
-    }
+        .jCard--img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: grayscale(1);
+            opacity: 0.75;
+            transition: all 0.5s ease;
+        }
+        
+        /* Ha aktív, legyen színes a kép */
+        .jCard--text.is-active ~ .jCard--img img, 
+        .jRow--right .jCard--text.is-active + .jCard--img img {
+            filter: grayscale(0);
+            opacity: 1;
+        }
 
-    /* csak hogy legyen mi alá scrollozni */
-    .after{
-      min-height: 140vh;
-      padding: 40px 18px;
-      color: rgba(255,255,255,.7);
-    }
-  </style>
+        .jCard--text {
+            max-width: 520px;
+            opacity: 0.1; /* Alapból nagyon halvány */
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .jCard--text.is-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .jCard--text h3 {
+            margin: 0 0 8px;
+            font-size: 44px;
+            color: #c3bdb1;
+            font-weight: 300;
+        }
+        .jCard--text .sub {
+            margin: 0 0 6px;
+            color: #c3bdb1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+        }
+        .jCard--text .date {
+            margin: 0;
+            color: #8c8478;
+            font-size: 14px;
+        }
+
+        /* --- SVG ÉS LAKÓAUTÓ --- */
+        .jRoute {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            /* A magasságot dinamikusan kezeljük vagy fixen, de a path-nak illeszkednie kell */
+            height: 100%; 
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .route {
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+            /* Szaggatott vonal stílus */
+            stroke-dasharray: 8 12; 
+        }
+        
+        .route--base {
+            stroke: #3b322c; /* Sötétbarna alap */
+        }
+        
+        .route--fill {
+            stroke: #c3bdb1; /* Világos kitöltés */
+        }
+
+        /* Ez a maszk vonala - nem látszik, de ez vezérli a kitöltést */
+        #jRouteReveal {
+            fill: none;
+            stroke: white;
+            stroke-width: 10; /* Vastagabb legyen mint a látható vonal */
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Lakóautó ikon */
+        #camper-icon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 60px;
+            z-index: 10;
+            will-change: transform;
+            /* Árnyék, hogy elváljon a háttértől */
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+            display: none; /* JS kapcsolja be */
+        }
+
+        @media (max-width: 980px) {
+            .journeyS { padding: 120px 18px; }
+            .jRow, .jRow--right {
+                grid-template-columns: 1fr;
+                gap: 18px;
+                min-height: auto;
+                margin: 40px 0;
+            }
+            .jCard--img { width: 100%; }
+            .jRow--right .jCard--img { justify-self: start; }
+            
+            /* Mobilon elrejtjük az útvonalat és az autót, mert túl zsúfolt lenne */
+            .jRoute, #camper-icon { display: none !important; }
+            
+            /* Mobilon minden szöveg látható legyen görgetéskor alapból */
+            .jCard--text { opacity: 1; transform: none; }
+        }
+    </style>
 </head>
-
 <body>
-  <section class="hero" id="hero">
-    <div class="sticky">
-      <div class="globe-wrap" id="globeWrap">
-        <div id="globe"></div>
-      </div>
+
+<section class="journeyS" id="journeyS">
+
+    <img id="camper-icon" src="images/campervan.png" alt="Camper">
+
+    <div class="jRow jRow--left">
+        <div class="jCard jCard--img">
+            <img src="https://images.unsplash.com/photo-1491557345352-5929e343eb89?auto=format&fit=crop&w=800&q=80" alt="Europe">
+        </div>
+        <div class="jCard jCard--text" data-stop="0.08">
+            <h3>Europe</h3>
+            <p class="sub">Laax, Switzerland</p>
+            <p class="date">January 2026</p>
+        </div>
     </div>
-  </section>
 
-  <section class="after">
-    Alatta tartalom (csak demo, hogy lásd: a hero után tovább scrollozható).
-  </section>
+    <div class="jRow jRow--right">
+        <div class="jCard jCard--text" data-stop="0.30">
+            <h3>Asia</h3>
+            <p class="sub">Kyoto, Japan</p>
+            <p class="date">March 2026</p>
+        </div>
+        <div class="jCard jCard--img">
+            <img src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80" alt="Asia">
+        </div>
+    </div>
 
-  <script src="https://unpkg.com/globe.gl@2.33.0/dist/globe.gl.min.js"></script>
-  <script>
-    (function () {
-      // ===== ÁLLÍTHATÓK =====
-      var FINAL_SIDE = "left";  // "left" vagy "right"
-      var EDGE_MARGIN = 16;     // px távolság a széltől
-      var SCALE_END_DESKTOP = 0.55;
-      var SCALE_END_MOBILE  = 0.68;
+    <div class="jRow jRow--left">
+        <div class="jCard jCard--img">
+            <img src="https://images.unsplash.com/photo-1534234828563-0af9c5a1711f?auto=format&fit=crop&w=800&q=80" alt="North America">
+        </div>
+        <div class="jCard jCard--text" data-stop="0.60">
+            <h3>North America</h3>
+            <p class="sub">Yosemite, USA</p>
+            <p class="date">June 2026</p>
+        </div>
+    </div>
 
-      // ===== DATA =====
-      var trips = [
-        { id:"tokyo-5",  title:"Tokyo — 5 nap",  days:5,  price:19, tag:"food",    lat:35.6762, lon:139.6503 },
-        { id:"lisbon-3", title:"Lisbon — 3 nap", days:3,  price:9,  tag:"weekend", lat:38.7223, lon:-9.1393  },
-        { id:"bali-7",   title:"Bali — 7 nap",   days:7,  price:24, tag:"nature",  lat:-8.3405, lon:115.0920 },
-        { id:"iceland",  title:"Iceland — 10 nap", days:10, price:29, tag:"roadtrip", lat:64.1466, lon:-21.9426 },
-        { id:"nyc-4",    title:"NYC — 4 nap",    days:4,  price:15, tag:"budget",  lat:40.7128, lon:-74.0060 }
-      ];
+    <div class="jRow jRow--right">
+        <div class="jCard jCard--text" data-stop="0.88">
+            <h3>Oceania</h3>
+            <p class="sub">Tasmania, AU</p>
+            <p class="date">October 2026</p>
+        </div>
+        <div class="jCard jCard--img">
+            <img src="https://images.unsplash.com/photo-1528114039593-43664da1e6af?auto=format&fit=crop&w=800&q=80" alt="Oceania">
+        </div>
+    </div>
 
-      var hero = document.getElementById("hero");
-      var globeWrap = document.getElementById("globeWrap");
-      var globeEl = document.getElementById("globe");
+    <svg class="jRoute" viewBox="0 0 1000 2000" preserveAspectRatio="none">
+        <defs>
+            <mask id="jRouteMask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse">
+                <path id="jRouteReveal" d="M 740 140
+                 C 740 220, 690 250, 610 270
+                 C 520 295, 430 290, 330 285
+                 C 240 280, 200 330, 220 420
+                 C 245 520, 370 520, 450 520
+                 C 560 520, 700 540, 760 640
+                 C 820 740, 760 830, 650 860
+                 C 560 885, 460 875, 360 865
+                 C 260 855, 210 910, 240 990
+                 C 280 1090, 420 1085, 520 1080
+                 C 650 1075, 790 1100, 800 1240
+                 C 810 1380, 690 1450, 560 1470
+                 C 440 1490, 360 1510, 280 1560
+                 C 200 1610, 200 1710, 280 1760
+                 C 380 1820, 520 1840, 720 1840" />
+            </mask>
+        </defs>
 
-      var isTouchLike = false;
-      try { isTouchLike = window.matchMedia("(hover: none)").matches; } catch(e){}
+        <path id="motionPath" d="M 740 140
+             C 740 220, 690 250, 610 270
+             C 520 295, 430 290, 330 285
+             C 240 280, 200 330, 220 420
+             C 245 520, 370 520, 450 520
+             C 560 520, 700 540, 760 640
+             C 820 740, 760 830, 650 860
+             C 560 885, 460 875, 360 865
+             C 260 855, 210 910, 240 990
+             C 280 1090, 420 1085, 520 1080
+             C 650 1075, 790 1100, 800 1240
+             C 810 1380, 690 1450, 560 1470
+             C 440 1490, 360 1510, 280 1560
+             C 200 1610, 200 1710, 280 1760
+             C 380 1820, 520 1840, 720 1840" style="display:none;" />
 
-      // ===== GLOBE INIT =====
-      var world = Globe()(globeEl)
-        .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-night.jpg")
-        .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
-        .backgroundColor("rgba(0,0,0,0)");
+        <path class="route route--base" d="M 740 140
+             C 740 220, 690 250, 610 270
+             C 520 295, 430 290, 330 285
+             C 240 280, 200 330, 220 420
+             C 245 520, 370 520, 450 520
+             C 560 520, 700 540, 760 640
+             C 820 740, 760 830, 650 860
+             C 560 885, 460 875, 360 865
+             C 260 855, 210 910, 240 990
+             C 280 1090, 420 1085, 520 1080
+             C 650 1075, 790 1100, 800 1240
+             C 810 1380, 690 1450, 560 1470
+             C 440 1490, 360 1510, 280 1560
+             C 200 1610, 200 1710, 280 1760
+             C 380 1820, 520 1840, 720 1840" fill="none" />
 
-      world
-        .htmlElementsData(trips)
-        .htmlLat(function(d){ return d.lat; })
-        .htmlLng(function(d){ return d.lon; })
-        .htmlAltitude(0.02)
-        .htmlElement(function(d){
-          var el = document.createElement("div");
-          el.className = "html-marker";
-          el.innerHTML =
-            '<div class="pin"></div>' +
-            '<div class="popup">' +
-              '<div class="t-title">' + esc(d.title) + '</div>' +
-              '<div class="t-meta">' + esc(d.days + " nap • €" + d.price + " • #" + d.tag) + '</div>' +
-            '</div>';
+        <g mask="url(#jRouteMask)">
+            <path class="route route--fill" d="M 740 140
+             C 740 220, 690 250, 610 270
+             C 520 295, 430 290, 330 285
+             C 240 280, 200 330, 220 420
+             C 245 520, 370 520, 450 520
+             C 560 520, 700 540, 760 640
+             C 820 740, 760 830, 650 860
+             C 560 885, 460 875, 360 865
+             C 260 855, 210 910, 240 990
+             C 280 1090, 420 1085, 520 1080
+             C 650 1075, 790 1100, 800 1240
+             C 810 1380, 690 1450, 560 1470
+             C 440 1490, 360 1510, 280 1560
+             C 200 1610, 200 1710, 280 1760
+             C 380 1820, 520 1840, 720 1840" fill="none" />
+        </g>
+    </svg>
 
-          el.addEventListener("mouseenter", function(){ if(!isTouchLike) el.classList.add("open"); });
-          el.addEventListener("mouseleave", function(){ if(!isTouchLike) el.classList.remove("open"); });
+</section>
 
-          el.addEventListener("click", function(e){
-            e.stopPropagation();
-            if (isTouchLike) el.classList.toggle("open");
-            else el.classList.add("open");
-            world.pointOfView({ lat: d.lat, lng: d.lon, altitude: 1.25 }, 800);
-          });
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const container = document.getElementById('journeyS');
+        const revealPath = document.getElementById('jRouteReveal'); 
+        const motionPath = document.getElementById('motionPath');   
+        const car = document.getElementById('camper-icon');
+        const texts = document.querySelectorAll('.jCard--text');
 
-          return el;
-        });
+        if (window.innerWidth <= 980) return;
 
-      world.pointOfView({ lat: 20, lng: 0, altitude: 2.2 }, 0);
+        car.style.display = 'block';
 
-      var controls = world.controls();
-      controls.autoRotate = true;
-      controls.autoRotateSpeed = 0.7;
+        const pathLength = motionPath.getTotalLength();
 
-      globeWrap.addEventListener("click", function(){
-        var open = globeWrap.querySelectorAll(".html-marker.open");
-        for (var i=0; i<open.length; i++) open[i].classList.remove("open");
-      });
+        revealPath.style.strokeDasharray = pathLength;
+        revealPath.style.strokeDashoffset = pathLength;
 
-      // ===== Méretezés: a globeWrap mérete vmin alapján, a canvas is ehhez igazodik =====
-      function resizeGlobeToWrap(){
-        var w = globeWrap.clientWidth;
-        var h = globeWrap.clientHeight;
-        world.width(w);
-        world.height(h);
-      }
-      window.addEventListener("resize", function(){
-        resizeGlobeToWrap();
-        updateAnim(); // újra számoljuk a cél pozíciót
-      }, { passive:true });
-      // kis késleltetés, hogy CSS layout kész legyen
-      setTimeout(resizeGlobeToWrap, 0);
+        function updateOnScroll() {
+            const sectionTop = container.offsetTop;
+            const sectionHeight = container.offsetHeight;
+            const scrollY = window.scrollY;
+            const windowHeight = window.innerHeight;
 
-      // ===== A LÉNYEG: helyes scroll progress 0..1 =====
-      function clamp01(x){ return Math.max(0, Math.min(1, x)); }
+            let startOffset = windowHeight * 0.5; 
+            let percent = (scrollY + startOffset - sectionTop) / (sectionHeight - windowHeight * 0.5);
 
-      function progressInHero(){
-        var rect = hero.getBoundingClientRect();
-        var heroH = hero.offsetHeight;
-        var viewH = window.innerHeight;
+            percent = Math.min(Math.max(percent, 0), 1);
 
-        // TOPON: rect.top = 0 -> p = 0
-        // SCROLL DOWN: rect.top negatív -> p nő
-        var total = heroH - viewH;   // pl. 200vh - 100vh = 100vh
-        if (total <= 0) return 1;
+            // 1. VONAL RAJZOLÁSA
+            const drawLength = pathLength * percent;
+            revealPath.style.strokeDashoffset = pathLength - drawLength;
 
-        return clamp01((-rect.top) / total);
-      }
+            // 2. KOCSI POZÍCIÓJA
+            const point = motionPath.getPointAtLength(drawLength);
+            
+            const svgRect = container.getBoundingClientRect(); 
+            const viewBoxW = 1000;
+            const viewBoxH = 2000;
 
-      function lerp(a,b,t){ return a + (b-a)*t; }
+            const scaleX = svgRect.width / viewBoxW;
+            const scaleY = container.offsetHeight / viewBoxH; 
 
-      function updateAnim(){
-        var p = progressInHero();
+            const finalX = point.x * scaleX;
+            const finalY = point.y * scaleY;
 
-        var isMobile = window.innerWidth < 900;
-        var sEnd = isMobile ? SCALE_END_MOBILE : SCALE_END_DESKTOP;
-        var s = lerp(1, sEnd, p);
+            // 3. IRÁNY MEGHATÁROZÁSA (Forgatás HELYETT Tükrözés)
+            // Megnézzük, merre van a következő pont vízszintesen
+            const distAhead = Math.min(drawLength + 5, pathLength);
+            const pointAhead = motionPath.getPointAtLength(distAhead);
+            
+            // Csak a vízszintes irányt (X) figyeljük
+            const deltaX = (pointAhead.x * scaleX) - finalX;
 
-        // A wrap alap mérete (layout után)
-        var baseW = globeWrap.clientWidth;
-        // a látszó szélesség a végén
-        var endVisibleW = baseW * sEnd;
+            // Ha deltaX pozitív -> jobbra megy. Ha negatív -> balra megy.
+            let directionScale = 1; 
+            if (deltaX < 0) {
+                directionScale = -1; // Tükrözzük a képet
+            }
 
-        // kezdő közép X a viewportban
-        var startCenterX = window.innerWidth / 2;
+            // FRISSÍTÉS: Kivettem a "rotate(...deg)" részt!
+            // Helyette a scaleX-et használjuk az irányváltáshoz.
+            // translate: pozíció (-30px a középre igazítás miatt, mert a kép 60px széles)
+            car.style.transform = `translate(${finalX - 30}px, ${finalY - 30}px) scaleX(${directionScale})`;
 
-        // végső közép X: szélen legyen margin + fél szélesség
-        var endCenterX = (FINAL_SIDE === "left")
-          ? (EDGE_MARGIN + endVisibleW / 2)
-          : (window.innerWidth - EDGE_MARGIN - endVisibleW / 2);
+            // 4. SZÖVEGEK MEGJELENÍTÉSE
+            texts.forEach(text => {
+                const stopPoint = parseFloat(text.getAttribute('data-stop'));
+                if (percent >= stopPoint) {
+                    text.classList.add('is-active');
+                } else {
+                    text.classList.remove('is-active');
+                }
+            });
+        }
 
-        // eltolás px-ben: a centerből a cél center felé
-        var tx = lerp(0, (endCenterX - startCenterX), p);
+        window.addEventListener('scroll', updateOnScroll);
+        window.addEventListener('resize', updateOnScroll);
+        updateOnScroll();
+    });
+</script>
 
-        document.documentElement.style.setProperty("--tx", tx.toFixed(2) + "px");
-        document.documentElement.style.setProperty("--s", s.toFixed(4));
-
-        // scrollra csökkentsük a forgást (opcionális)
-        controls.autoRotateSpeed = 0.7 * (1 - p * 0.65);
-      }
-
-      var ticking = false;
-      function onScroll(){
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(function(){
-          ticking = false;
-          updateAnim();
-        });
-      }
-
-      window.addEventListener("scroll", onScroll, { passive:true });
-      updateAnim();
-
-      function esc(str){
-        return String(str)
-          .replace(/&/g,"&amp;")
-          .replace(/</g,"&lt;")
-          .replace(/>/g,"&gt;")
-          .replace(/"/g,"&quot;")
-          .replace(/'/g,"&#039;");
-      }
-    })();
-  </script>
 </body>
 </html>
